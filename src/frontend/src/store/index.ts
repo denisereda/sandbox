@@ -69,6 +69,9 @@ const store: Store<State> = createStore({
     removeFromCart(state, product: ProductModel) {
       delete state.cart[getIdString(product)];
     },
+    clearCart(state) {
+      state.cart = {};
+    },
     setAuthChecked(state, value: boolean) {
       state.auth.checked = value;
     },
@@ -80,6 +83,11 @@ const store: Store<State> = createStore({
     }
   },
   actions: {
+    async saveOrder({ commit }) {
+      const order = await ApiService.postWithoutCsrf('/orders');
+      commit('clearCart');
+      return order;
+    },
     async checkAuth({ commit }) {
       
       const user = await ApiService.get('/auth/whoami/').catch((error: AxiosError) => {
