@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: sandbox-postgres
+  labels:
+    app: sandbox-postgres
+spec:
+  type: ClusterIP
+  selector:
+    app: sandbox-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+      protocol: TCP

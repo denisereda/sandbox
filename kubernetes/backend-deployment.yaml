@@ -14,6 +14,23 @@ spec:
       labels:
         app: sandbox-backend
     spec:
+      initContainers:
+        - name: wait-for-db
+          image: postgres:15-alpine
+          command: ['sh', '-c', 'until pg_isready -h sandbox-postgres -U ${POSTGRES_USER}; do echo waiting for postgres; sleep 2; done; echo postgres is ready']
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: sandbox-postgres
+                  key: POSTGRES_USER
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
       containers:
         - name: backend
           image: "ghcr.io/denisereda/sandbox-backend:latest"
@@ -22,6 +39,30 @@ spec:
             - name: http
               containerPort: 8081
               protocol: TCP
+          env:
+            - name: DB_ENABLED
+              value: "true"
+            - name: DB_HOST
+              value: sandbox-postgres
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_SSLMODE
+              value: disable
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: sandbox-postgres
+                  key: POSTGRES_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: sandbox-postgres
+                  key: POSTGRES_PASSWORD
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: sandbox-postgres
+                  key: POSTGRES_DB
           resources:
             requests:
               cpu: "100m"
@@ -35,20 +76,19 @@ spec:
           #     port: http
           #   failureThreshold: 30
           #   periodSeconds: 2
-          # readinessProbe:
-          #   httpGet:
-          #     path: /health
-          #     port: http
-          #   initialDelaySeconds: 5
-          #   periodSeconds: 10
-          #   timeoutSeconds: 3
-          #   failureThreshold: 3
-          # livenessProbe:
-          #   httpGet:
-          #     path: /health
-          #     port: http
-          #   initialDelaySeconds: 20
-          #   periodSeconds: 30
-          #   timeoutSeconds: 10
-          #   failureThreshold: 6
- 
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 6

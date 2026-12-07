@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sandbox
+  labels:
+    app: sandbox
+spec:
+  ingressClassName: nginx
+  # Для включения https
+  # tls:
+  #   - hosts:
+  #       - sandbox.denisereda.ru
+  #     secretName: sandbox-tls
+  rules:
+    - host: sandbox.denisereda.ru
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: sandbox-frontend
+                port:
+                  number: 8888
