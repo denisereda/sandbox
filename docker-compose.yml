@@ -12,6 +12,8 @@ services:
     # build:
     #   context: ./src/backend
     #   dockerfile: Dockerfile
+    depends_on:
+      - postgres
     healthcheck:
       test: curl --fail -s http://localhost:8081/products
       interval: 30s
