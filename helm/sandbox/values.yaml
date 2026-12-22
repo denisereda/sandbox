@@ -1,10 +1,46 @@
 nodePort: 30080
 
+ingress:
+  enabled: true
+  className: nginx
+  host: sandbox.denisereda.ru
+  serviceName: sandbox-frontend
+  servicePort: 8888
+  tlsSecretName: sandbox-tls
+
 image:
   backend: ghcr.io/denisereda/sandbox-backend
   frontend: ghcr.io/denisereda/sandbox-frontend
   tag: latest
   pullPolicy: IfNotPresent
+
+postgres:
+  enabled: true
+  image: postgres
+  tag: "15-alpine"
+  pullPolicy: IfNotPresent
+  user: postgres
+  password: postgres
+  database: postgres
+  port: 5432
+  persistence:
+    enabled: true
+    size: 1Gi
+    storageClass: ""
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+backend:
+  db:
+    enabled: true
+    host: sandbox-postgres
+    port: 5432
+    sslmode: disable
 
 resources:
   backend:

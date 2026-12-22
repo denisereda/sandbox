@@ -6,3 +6,10 @@
 
 # Секреты
 *secret*
+
+# Выходные артефакты
+output
+
+# Сертификаты Let's Encrypt (приватные ключи)
+.letsencrypt/
+*secret*

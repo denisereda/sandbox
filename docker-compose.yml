@@ -12,13 +12,32 @@ services:
     # build:
     #   context: ./src/backend
     #   dockerfile: Dockerfile
+    depends_on:
+      - postgres
     healthcheck:
       test: curl --fail -s http://localhost:8081/products
       interval: 30s
       timeout: 10s
       start_period: 20s
       retries: 6
- 
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: sandbox-postgres
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-postgres}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - sandbox
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   frontend:
     image: "${REGISTRY}${FRONTEND_IMAGE}:${IMAGE_TAG:-latest}"
     container_name: sandbox-frontend
@@ -40,3 +59,6 @@ services:
 
 networks:
   sandbox:
+
+volumes:
+  postgres-data:
